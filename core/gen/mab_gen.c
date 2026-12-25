@@ -347,6 +347,32 @@ static void build_drums_pattern(mab_scene_t *sc, uint8_t len, mab_style_t style,
         sc->drums[s].accent_mask = acc;
         sc->drums[s].micro = micro;
     }
+    /* 4-Bar Musical Drum Evolution: Bar-2 subtle ghost pickup + Bar-4 dynamic turnaround fill! */
+    {
+        uint8_t fill_type = (uint8_t)(mab_rng_next(rng) % 4u);
+        /* Bar 2 (steps 16..31) subtle answer ghost */
+        if (sc->drums[30].mask == 0u && mab_rng_unif(rng) < (0.55f + 0.30f * c)) {
+            sc->drums[30].mask |= MAB_DRUM_BIT_RIM;
+            sc->drums[30].vel = 66u;
+        }
+        /* Bar 4 (steps 60..63) dynamic turnaround fill with ascending velocity ramp! */
+        if (fill_type == 0u) {
+            sc->drums[61].mask |= MAB_DRUM_BIT_SNARE; sc->drums[61].vel = 72u;
+            sc->drums[62].mask |= MAB_DRUM_BIT_SNARE; sc->drums[62].vel = 94u;
+            sc->drums[63].mask |= (MAB_DRUM_BIT_SNARE | MAB_DRUM_BIT_CLAP); sc->drums[63].vel = 116u;
+        } else if (fill_type == 1u) {
+            sc->drums[60].mask |= MAB_DRUM_BIT_RIM; sc->drums[60].vel = 84u;
+            sc->drums[62].mask |= MAB_DRUM_BIT_CLAP; sc->drums[62].vel = 104u;
+            sc->drums[63].mask |= MAB_DRUM_BIT_OH; sc->drums[63].vel = 92u;
+        } else if (fill_type == 2u) {
+            sc->drums[62].mask |= MAB_DRUM_BIT_KICK; sc->drums[62].vel = 96u;
+            sc->drums[63].mask |= MAB_DRUM_BIT_RIM; sc->drums[63].vel = 108u;
+        } else {
+            sc->drums[61].mask |= MAB_DRUM_BIT_CH; sc->drums[61].vel = 76u;
+            sc->drums[62].mask |= MAB_DRUM_BIT_OH; sc->drums[62].vel = 98u;
+            sc->drums[63].mask |= MAB_DRUM_BIT_SNARE; sc->drums[63].vel = 112u;
+        }
+    }
     (void)len;
 }
 
@@ -529,7 +555,7 @@ static void build_hi_pattern(mab_scene_t *sc, const mab_harmony_ctx_t *h, mab_st
         else                 { phrase_steps[0]=2u; phrase_steps[1]=6u; phrase_steps[2]=11u; phrase_steps[3]=15u; n_pts=4u; }
     }
 
-    uint8_t base_oct = (style == MAB_STYLE_TRAP || style == MAB_STYLE_LOFI) ? 84u : 72u; /* C6..B6 vs C5..B5 */
+    uint8_t base_oct = 60u; /* Warm C4..D5 ambient register (zero shrill high fatigue) */ /* C6..B6 vs C5..B5 */
 
     for (uint8_t bar = 0u; bar < 4u; ++bar) {
         uint8_t broot = h->bar_roots[bar] % 12u;
@@ -563,7 +589,7 @@ static void build_hi_pattern(mab_scene_t *sc, const mab_harmony_ctx_t *h, mab_st
 
             /* Anti-b9 guard against Mid chord */
             note = guard_anti_b9(note, broot, bqual, h->root_pc, h->scale);
-            while (note > 96u) note = (uint8_t)(note - 12u);
+            while (note > 74u) note = (uint8_t)(note - 12u);
 
             bool slide = (style == MAB_STYLE_WESTCOAST || style == MAB_STYLE_JAZZHOP) && (i > 0u) && (mab_rng_unif(rng) < 0.50f);
             sc->hi[s].note = note;
@@ -630,8 +656,9 @@ void mab_gen_full_beat(mab_project_t *proj, uint32_t *rng)
         { MAB_KIT_RAGGA_DUB,    MAB_BASS_DUB_ROUND,    MAB_MID_DUB_ORGAN, MAB_HI_RAGGA_STAB    }
     };
     for (uint8_t t = 0u; t < MAB_NUM_TRACKS; ++t) {
-        uint8_t p_id = k_style_presets[st][t];
-        if (c > 0.65f && mab_rng_unif(rng) < (c - 0.5f)) {
+        uint8_t bank_off = (uint8_t)((mab_rng_next(rng) % 3u) * 6u);
+        uint8_t p_id = (uint8_t)((k_style_presets[st][t] + bank_off) % MAB_NUM_PRESETS);
+        if (c > 0.45f && mab_rng_unif(rng) < (c - 0.25f)) {
             p_id = (uint8_t)(mab_rng_next(rng) % MAB_NUM_PRESETS);
         }
         proj->tracks[t].preset = p_id;
