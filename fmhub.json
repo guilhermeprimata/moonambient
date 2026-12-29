@@ -1,6 +1,10 @@
 {
   "what": "Generative Ambient & Drone groovebox firmware for M-VAVE FM-1 (FM-1_706) with 4 evolving tracks (Textures, Sub Drone, Lush Pads, Celestial Arps), 72 presets, 27-key CHOP remix, and 16-bar organic Auto-Mix.",
-  "kinds": ["synth", "ambient", "groovebox"],
+  "kinds": [
+    "synth",
+    "ambient",
+    "groovebox"
+  ],
   "play": "https://audiotech.projetoprimata.com/moonambient/",
-  "verify": "hub-7656c444"
+  "verify": "hub-2fdc9172"
 }
