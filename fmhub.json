@@ -6,5 +6,7 @@
     "groovebox"
   ],
   "play": "https://audiotech.projetoprimata.com/moonambient/",
-  "verify": "hub-2fdc9172"
+  "verify": "hub-2fdc9172",
+  "image": "docs/card.png",
+  "color": "#66A3FF"
 }
